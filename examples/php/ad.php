@@ -3,7 +3,7 @@
 // Usage: PILOTERR_API_KEY=your-key php ad.php
 
 $params = http_build_query([
-    'query' => 'https://www.avto.net/Ads/details.asp?id=23167202',
+    'query' => 'https://www.avto.net/Ads/details.asp?id=23187690',
 ]);
 
 $ch = curl_init('https://api.piloterr.com/v2/avtonet/ad?' . $params);

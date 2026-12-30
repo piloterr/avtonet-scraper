@@ -14,7 +14,7 @@ public class AdExample {
     }
 
     public static void main(String[] args) throws Exception {
-        String query = "query=" + enc("https://www.avto.net/Ads/details.asp?id=23167202");
+        String query = "query=" + enc("https://www.avto.net/Ads/details.asp?id=23187690");
 
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("https://api.piloterr.com/v2/avtonet/ad?" + query))

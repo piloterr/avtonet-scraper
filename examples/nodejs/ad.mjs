@@ -2,7 +2,7 @@
 // Usage: PILOTERR_API_KEY=your-key node ad.mjs
 
 const params = new URLSearchParams({
-  "query": "https://www.avto.net/Ads/details.asp?id=23167202",
+  "query": "https://www.avto.net/Ads/details.asp?id=23187690",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/avtonet/ad?${params}`, {

@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Avto.net Scraper API by Piloterr – scrape Avto.net data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=avtonet-scraper"><img src="images/banner.png" alt="Avto.net Scraper API by Piloterr – scrape Avto.net data as JSON" width="100%"></a>
 </p>
 
 # Avto.net Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=avtonet-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Avto.net Scraper API** lets you extract public data from Avto.net as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Avto.net Ad API** — Read one Avto.net car ad from its URL, including price, year, mileage, location, and the seller.
-- **Avto.net Search API** — List used cars on Avto.net for a brand or a results URL, with price, year, mileage, fuel, and gearbox.
+- **Avto.net Ad API** — Read one Avto.net car ad from its URL: price, year, mileage, engine, equipment text, photos and seller details, for market analysis.
+- **Avto.net Search API** — List used and new cars on Avto.net by brand or results URL, with price, year, mileage, fuel and gearbox, to follow the Slovenian market.
 
 Use it for listing monitoring, price benchmarks, stock sourcing or market analytics on second-hand and vehicle marketplaces.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Avto.net Ad API](#avtonet-ad-api) | `/v2/avtonet/ad` | 100 | Read one Avto.net car ad from its URL, including price, year, mileage, location, and the seller. |
-| [Avto.net Search API](#avtonet-search-api) | `/v2/avtonet/search` | 100 | List used cars on Avto.net for a brand or a results URL, with price, year, mileage, fuel, and gearbox. |
+| [Avto.net Ad API](#avtonet-ad-api) | `/v2/avtonet/ad` | 100 | Read one Avto.net car ad from its URL |
+| [Avto.net Search API](#avtonet-search-api) | `/v2/avtonet/search` | 100 | List used and new cars on Avto.net by brand or results URL, with price, year, mileage, fuel and gearbox, to follow the Slovenian market. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for listing monitoring, price benchmarks, stock sourcing or market analyt
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=avtonet-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Avto.net Ad API
 
-Read one Avto.net car ad from its URL, including price, year, mileage, location, and the seller.
+Read one Avto.net car ad from its URL: price, year, mileage, engine, equipment text, photos and seller details, for market analysis.
 
 `GET | POST https://api.piloterr.com/v2/avtonet/ad` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Avto.net car ad from its URL, including price, year, mileage, location,
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Ad URL. |
+| `query` | string | ✅ | URL of one avto.net ad with its numeric id, such as a url value from Avto.net Search. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/avtonet/ad",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.avto.net/Ads/details.asp?id=23167202",
+        "query": "https://www.avto.net/Ads/details.asp?id=23187690",
     },
     timeout=120,
 )
@@ -83,30 +83,35 @@ print(json.dumps(data, indent=2, ensure_ascii=False)[:2000])
 ```typescript
 type AvtoNetAd = {
   id?: string;
+  co2?: string;
   url?: string;
   fuel?: string;
   name?: string;
   year?: number;
   color?: string;
+  doors?: string;
   image?: string;
   phone?: string;
   power?: number;
   price?: number;
+  images?: string[];
   mileage?: number;
+  interior?: string;
   location?: string;
   body_type?: string;
   condition?: string;
+  consumption?: string;
   description?: string;
   seller_name?: string;
   transmission?: string;
   power_display?: string;
   price_display?: string;
   emission_class?: string;
-  mileage_display?: string;
+  [key: string]: unknown;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.avto.net/Ads/details.asp?id=23167202",
+  "query": "https://www.avto.net/Ads/details.asp?id=23187690",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/avtonet/ad?${params}`, {
@@ -127,7 +132,7 @@ POST https://api.piloterr.com/v2/avtonet/ad
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.avto.net/Ads/details.asp?id=23167202"}
+{"query": "https://www.avto.net/Ads/details.asp?id=23187690"}
 ```
 </details>
 
@@ -137,27 +142,34 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "id": "23167202",
-  "url": "https://www.avto.net/Ads/details.asp?id=23167202",
-  "fuel": "bencinski motor",
-  "name": "Citroën C3 Aircross 1.2 PureTech 110 S S Feel (2017)",
-  "year": 2017,
-  "color": "temno siva metalik",
-  "image": "https://images.avto.net/photo/23167202/1048435.jpg",
+  "id": "23187690",
+  "co2": "128.0 g / km",
+  "url": "https://www.avto.net/Ads/details.asp?id=23187690",
+  "fuel": "diesel motor",
+  "name": "Volkswagen Passat Variant 2.0 TDI BMT DSG + KLJUKA Z ENOLETNIM JAMSTVOM (2021)",
+  "year": 2021,
+  "color": "srebrna metalik",
+  "doors": "5 vr.",
+  "image": "https://images.avto.net/photo/23187690/1041938_HD.jpg",
   "phone": "example",
-  "power": 81,
-  "price": 6499,
-  "mileage": 121698,
-  "location": "1000 Ljubljana, Slovenija",
-  "body_type": "terensko vozilo / SUV",
-  "condition": "rabljeno",
-  "description": "Prodam lepo ohranjen Citroën C3 Aircross 1.2 PureTech (110 KM).",
+  "power": 110,
+  "price": 12990,
+  "images": [
+    "https://images.avto.net/photo/23187690/1041938_HD.jpg",
+    "https://images.avto.net/photo/23187690/3042047_small.jpg"
+  ],
+  "mileage": 194855,
+  "interior": "temno siva / blago",
+  "location": "Kočevje 21, ČRNOMELJ",
+  "body_type": "karavan",
+  "condition": "rabljeno / ima jamstvo",
+  "consumption": "od 4,9 lit. / 100 km",
+  "description": "_________________________________________________________________________________ Če se odločite za financiranje nakupa vozila preko Rena…",
   "seller_name": "example",
-  "transmission": "ročni menjalnik (5 pr.)",
-  "power_display": "81 kW (110 KM), 1199 ccm",
-  "price_display": "6.499 €",
-  "emission_class": "Euro 6",
-  "mileage_display": "121698"
+  "transmission": "avtomatski menjalnik",
+  "power_display": "110 kW (150 KM), 1968 ccm",
+  "price_display": "12.990 €",
+  "emission_class": "Euro 6d"
 }
 ```
 
@@ -165,31 +177,35 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | string |  |
-| `url` | string |  |
-| `fuel` | string |  |
-| `name` | string |  |
-| `year` | integer |  |
-| `color` | string |  |
-| `image` | string |  |
-| `phone` | string |  |
-| `power` | integer |  |
-| `price` | integer |  |
-| `mileage` | integer |  |
-| `location` | string |  |
-| `body_type` | string |  |
-| `condition` | string |  |
-| `description` | string |  |
-| `seller_name` | string |  |
-| `transmission` | string |  |
-| `power_display` | string |  |
-| `price_display` | string |  |
-| `emission_class` | string |  |
-| `mileage_display` | string |  |
+| `id` | string | Numeric identifier of the ad. |
+| `co2` | string | CO2 emissions. |
+| `url` | string | Canonical URL of the ad. |
+| `fuel` | string | Fuel type. |
+| `name` | string | Title of the ad page. |
+| `year` | integer | Year of first registration. |
+| `color` | string | Exterior colour. |
+| `doors` | string | Number of doors as written. |
+| `image` | string | URL of the main photo. |
+| `phone` | string | Phone number shown in the seller block. |
+| `power` | integer | Engine power in kW. |
+| `price` | integer | Asking price in euros. |
+| `images` | string[] | URLs of the photos, thumbnails included. |
+| `mileage` | integer | Mileage in kilometres. |
+| `interior` | string | Interior colour and material. |
+| `location` | string | Place where the car can be seen. |
+| `body_type` | string | Body style. |
+| `condition` | string | Age category, such as used, with warranty. |
+| `consumption` | string | Combined fuel consumption. |
+| `description` | string | Seller notes of the ad. |
+| `seller_name` | string | Name shown in the seller block. |
+| `transmission` | string | Gearbox type. |
+| `power_display` | string | Engine line: power in kW and hp, displacement. |
+| `price_display` | string | Price as written on the ad. |
+| `emission_class` | string | European emission standard. |
 
 ## Avto.net Search API
 
-List used cars on Avto.net for a brand or a results URL, with price, year, mileage, fuel, and gearbox.
+List used and new cars on Avto.net by brand or results URL, with price, year, mileage, fuel and gearbox, to follow the Slovenian market.
 
 `GET | POST https://api.piloterr.com/v2/avtonet/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -197,7 +213,7 @@ List used cars on Avto.net for a brand or a results URL, with price, year, milea
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Brand or an Avto.net results URL. |
+| `query` | string | ✅ | A car brand as Avto.net writes it, or the URL of an avto.net results page (an ad URL is refused). |
 
 ### Python example
 
@@ -280,21 +296,34 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "id": "23076335",
-      "url": "https://www.avto.net/Ads/details.asp?id=23076335",
+      "id": "22679443",
+      "url": "https://www.avto.net/Ads/details.asp?id=22679443",
       "fuel": "diesel motor",
-      "name": "BMW serija 5 Touring: 520d Touring Avt. |M-OPTIC|VIRTUAL|KLJUKA|360-KAM|",
-      "year": 2024,
-      "image": "https://images.avto.net/photo/23076335/1058352.jpg",
-      "price": 43990,
-      "mileage": 41200,
+      "name": "BMW serija X6: xDrive40d Avt. M SPORT|HUD|PANO|LED|ACC",
+      "year": 2023,
+      "image": "https://images.avto.net/photo/22679443/1063553.jpg",
+      "price": 74990,
+      "mileage": 85000,
       "transmission": "avtomatski menjalnik",
-      "price_display": "43.990 €",
-      "mileage_display": "41.200 km"
+      "price_display": "74.990 €",
+      "mileage_display": "85.000 km"
+    },
+    {
+      "id": "22906531",
+      "url": "https://www.avto.net/Ads/details.asp?id=22906531",
+      "fuel": "bencinski motor",
+      "name": "BMW serija 5 Touring: 520i Luxury line-LASER-VIRTUAL-KAMERA-USNJE",
+      "year": 2022,
+      "image": "https://images.avto.net/photo/22906531/1039119.jpg",
+      "price": 23900,
+      "mileage": 179000,
+      "transmission": "avtomatski menjalnik",
+      "price_display": "23.900 €",
+      "mileage_display": "179.000 km"
     }
   ],
   "pagination": {
-    "next": "https://www.avto.net/Ads/results.asp?znamka=BMW&stran=2",
+    "next": "https://www.avto.net/Ads/results.asp?znamka=BMW&model=&modelID=&tip=&znamka2=&model2=&tip2=&znamka3=&model3=&tip3=&cenaMin=0&cenaMax=9999…",
     "page": 1,
     "per_page": 48,
     "total_pages": null,
@@ -307,7 +336,7 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Listings of the page: id, name, url, price (number, euros), price_display, image, year, mileage (km), mileage_display, fuel and transmission. |
 | `results[].id` | string |  |
 | `results[].url` | string |  |
 | `results[].fuel` | string |  |
@@ -319,7 +348,7 @@ Example response from the API reference, abridged — real values depend on the 
 | `results[].transmission` | string |  |
 | `results[].price_display` | string |  |
 | `results[].mileage_display` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (listings returned), total_results as announced by the site, total_pages (null) and next, the URL of the following page or null. |
 | `pagination.next` | string |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -353,7 +382,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Avto.net plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Avto.net plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=avtonet-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -369,11 +398,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/avtonet/ad` **100**, `/v2/avtonet/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/avtonet/ad` **100**, `/v2/avtonet/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=avtonet-scraper) for plans.
 
 ### What data does the Avto.net API return?
 
-Each endpoint returns structured JSON: **Avto.net Ad** — `id`, `url`, `fuel`, `name`, `year`, `color`; **Avto.net Search** — `results[]`, `results[].id`, `results[].url`, `results[].fuel`, `results[].name`, `results[].year`.
+Each endpoint returns structured JSON: **Avto.net Ad** — `id`, `co2`, `url`, `fuel`, `name`, `year`; **Avto.net Search** — `results[]`, `results[].id`, `results[].url`, `results[].fuel`, `results[].name`, `results[].year`.
 
 ### Which languages are supported?
 
@@ -397,31 +426,31 @@ Use Piloterr from your own language with a typed client:
 
 ## Related scrapers
 
+- [Agriaffaires Scraper API](https://github.com/piloterr/agriaffaires-scraper)
+- [AllKeyShop Scraper API](https://github.com/piloterr/allkeyshop-scraper)
+- [Amber Scraper API](https://github.com/piloterr/amberstudent-scraper)
 - [Aqar Scraper API](https://github.com/piloterr/aqar-scraper)
-- [Automobile.tn Scraper API](https://github.com/piloterr/automobiletn-scraper)
-- [Autoplius Scraper API](https://github.com/piloterr/autoplius-scraper)
-- [AutoScout24 Scraper API](https://github.com/piloterr/autoscout24-scraper)
-- [Autotalli Scraper API](https://github.com/piloterr/autotalli-scraper)
-- [Autotrader Scraper API](https://github.com/piloterr/autotrader-scraper)
+- [Arabam Scraper API](https://github.com/piloterr/arabam-scraper)
+- [Artnet Scraper API](https://github.com/piloterr/artnet-scraper)
 - [All Piloterr scrapers on GitHub](https://github.com/piloterr)
 
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=avtonet-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=avtonet-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=avtonet-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=avtonet-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Avto.net is a trademark of its respective owner. This repository is not affiliated with or endorsed by Avto.net. Examples are released under the MIT license.</sub>
